@@ -1,0 +1,35 @@
+# EzWarrior specification and architecture
+
+## First playable slice
+
+A level 60 Fury Warrior should be able to see current rage, capacity, stance and which personal timers have expired without paging action bars. M1 uses a fixed frame 160 UI units below center. It loads only on Warriors, including other levels for diagnosis. The target build uses trained top ranks. No specialization inference.
+
+Input events → one deferred read per burst → snapshot → pure view model → existing textures. A half-second fallback refresh covers missed expiry events. The controller filters other units. The diagnostic command takes an independent detailed reading and keeps only the last 20 labeled samples per character. No continuous log or network transmission.
+
+| Module | Contract |
+|---|---|
+| API | Read displayed power and cap, stance aura or form, GCD probe and learned spell records keyed by numeric ID. Detailed reads add raw units, costs, client and aura evidence. |
+| State | Input is a snapshot. Output is rage, max, stance and ordered dense lists of texture IDs. No mutation, time calls, frames or global game dependencies. |
+| HUD | Create once. Render the model, hide unused slots and empty labels. Show unknown power as ? / ?. |
+| Main | Own login, event filtering, coalescing and fallback timer. |
+| Diagnostics | Register local slash commands and manage bounded SavedVariables. |
+
+## Decisions
+
+1. Use EzWarrior for the repository, runtime folder and TOC. Only files in the TOC load. This keeps tests and simulator data outside the game.
+2. Use spell IDs independently of stance or action-bar slot. Require positive knowledge, an icon, an enabled timer and zero duration or an exact active GCD start/duration match. Missing data hides the icon. If the GCD probe fails, a global lockout can temporarily hide icons. Never infer GCD solely from a short duration. Revisit for charges, resets and shared locks.
+3. Separate cooldown readiness from castability. Costs, usability, range, proc windows and stance are later decision inputs. Reactive abilities such as Overpower stay out of M1's ready rows.
+4. Keep cooldown updates event-driven with a bounded fallback. Profile in raids before changing refresh frequency. Never create UI objects in a refresh.
+5. Keep the upstream APL offline. A future pure function takes a snapshot, explicit mode, build and timing context. Return independent optional next-GCD, next-swing and off-GCD suggestions with reasons, plus an optional stance transition and predicted loss. Missing decisive inputs should suppress a suggestion or identify uncertainty.
+
+## Future contracts
+
+Manual Mono means one target and Cleave means multiple targets. No automatic changes. Preserve exact target counts separately if later rules require them. Keep MH and OH timestamps independent. Track queued attack, proc charges/expiration, target health, assigned debuffs, learned ranks, GCD end, cooldown ends, equipped items, rage costs and stance retention. Never turn a forecast into a cast.
+
+For a proposed swap compute lost rage as max(0, current − verified retention cap). Check affordability after the swap and the opportunity cost of returning. A simulator swap condition alone is insufficient. Predictive rage, encounter duration and future raid buffs require an explicit confidence policy. Record policy differences from the reference APL in fixtures.
+
+## Talent flexibility
+
+Both 17/34/0 and 18/33/0 use the same state and eligibility functions. The HUD checks the spellbook on every update. The detailed diagnostic path additionally reads active talent definitions in Talents.lua and computes separate Mono and Cleave capability records. Definition IDs are keyed to the pinned simulator tree. Unknown definitions are retained for diagnosis. A missing talent read disables rules requiring positive rank evidence. It does not hide otherwise learned abilities.
+
+Costs and personal timers come from the client. Never subtract talent discounts twice. Keep active proc state separate from talent ownership. Spearing Strike can appear as ready in Berserker even though its direct-cast flag requires Battle. The mode-specific queue field identifies the usual available attack for that mode. It is not a recommendation and does not resolve the second Heroic Strike branch. Future decisions should reuse this state after client validation, with talent refresh on login and spec changes instead of a full trait scan per frame.

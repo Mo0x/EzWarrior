@@ -1,0 +1,29 @@
+# Forever evidence ledger · 16 December 2026
+
+No entries have been verified on our character. Tooltip values below are base values. Talent adjustments, rank selection, effective costs, timing and API exposure require [client checks](CLIENT.md).
+
+## Published Forever data
+
+| Source | Evidence and consequence |
+|---|---|
+| [Warrior racial comparison](https://azeroth.wiki/forever/guides/best-race-for-warrior) | Expansive Mind adds 5% maximum rage. A base of 100 would yield 105. Always read UnitPowerMax. |
+| [Eureka! 1259813](https://www.wowhead.com/forever/spell=1259813) | Warrior variant, 120 s cooldown, 8 s effect, zero listed GCD. Eligible nonperiodic damaging abilities gain 10% damage and cost 10% less rage. Check each spell separately, including queued attacks. Never apply a second reduction to an already modified API cost. |
+| [Escape Artist 20589](https://www.wowhead.com/forever/spell=20589) and [Gnome traits](https://azeroth.wiki/forever/spells/racials/gnome) | Movement impairment removal plus 3 s immunity, 120 s cooldown. Engineering Specialization reduces device failure/backfire rate by 20%. No timer for that passive. Generic racial pages may show other resource variants. |
+| [Bloodthirst 23894](https://www.wowhead.com/forever/spell=23894) | 30 rage, 6 s cooldown, 1.5 s listed GCD. |
+| [Whirlwind 1680](https://www.wowhead.com/forever/spell=1680) | 25 rage, 10 s cooldown, Berserker, both weapons, up to four targets within 8 yards. |
+| [Spearing Strike 1310222](https://www.wowhead.com/forever/spell=1310222) | Battle, 15 s cooldown. Both 15 rage cost and 15 generated appear in the data. Test minimum needed, net change and miss before modeling. |
+| [Reckless Swings 1329555](https://www.wowhead.com/forever/spell=1329555) | 15 s cooldown, next four melee attacks add 5 rage each within 8 s. Verify charge consumption with multi-hit attacks. |
+| [Death Wish 12328](https://www.wowhead.com/forever/spell=12328) | 10 rage, 180 s base cooldown. |
+| [Tactical Mastery](https://www.wowhead.com/forever/spell=1310185) and [Improved Tactical Mastery](https://www.wowhead.com/forever/spell=12295) | 10 base retained and up to 15 additional suggested. Measure by actual talent rank. Do not confuse the APL's 40-rage weave limit with retention. |
+
+## Simulator evidence
+
+Links use the [pinned revision](APL.md). See [racial implementation](https://github.com/wowsims/forever/blob/0413794df13ccefc801c7fd2b789ecb720919c76/sim/core/racials.go) and [tests](https://github.com/wowsims/forever/blob/0413794df13ccefc801c7fd2b789ecb720919c76/sim/core/racials_test.go). The sim multiplies maximum rage by 1.05 and uses class masks for Eureka! Its test excludes Sunder Armor, a useful control.
+
+[Stances](https://github.com/wowsims/forever/blob/0413794df13ccefc801c7fd2b789ecb720919c76/sim/warrior/stances.go) share a one-second timer in the model. The simulator caps retained rage from passive and talent data. Its optional 10 ms aura delay is a simulation choice.
+
+[Warrior rank data](https://github.com/wowsims/forever/blob/0413794df13ccefc801c7fd2b789ecb720919c76/sim/warrior/spell_data_auto_gen.go) supplies candidate IDs. [Fury talents](https://github.com/wowsims/forever/blob/0413794df13ccefc801c7fd2b789ecb720919c76/sim/warrior/talents_fury.go) model Gore Drinker 1323969 per qualifying landed hit and Reckless Swings separately. Do not assume either is learned. Overpower's simulated trigger 1282733 may be invisible to addons.
+
+## API hypotheses
+
+[Community compatibility report](https://github.com/daniam-dev/wow-forever-addons/blob/main/docs/compatibility.md) reports interface 16001 and Lua 5.1 for 1.60.1. [Generated API inventory](https://github.com/Atraeau/WoW-Addons/blob/main/types/WowForeverAPI.lua) includes C_Spell, C_SpellBook and C_UnitAuras functions. Function names do not prove combat availability, unrestricted returns, event timing or ID coverage. Probe 61304 is provisional. No Classic or Retail cost table is used.

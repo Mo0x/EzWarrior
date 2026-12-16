@@ -1,0 +1,41 @@
+local _, EZ = ...
+local function show(v)
+    if v == nil then return "?" end
+    return tostring(v)
+end
+
+function EZ.installDiagnostics()
+    EzWarriorDB = EzWarriorDB or {}
+    local db = EzWarriorDB
+    db.samples = db.samples or {}
+    SLASH_EZWARRIOR1 = "/ezw"
+    SlashCmdList.EZWARRIOR = function(msg)
+        local command, arg = msg:match("^%s*(%S*)%s*(.-)%s*$")
+        if command ~= "diag" and command ~= "spell" then
+            print("EzWarrior 0.1.1 | /ezw diag [label] | /ezw spell <id>")
+            return
+        end
+        local state = EZ.snapshot(true)
+        if command == "spell" then
+            local s = state.spells[tonumber(arg)]
+            if not s then print("Use a tracked ID, e.g. /ezw spell 1680") return end
+            print(arg, show(s.name), "known", show(s.known), "enabled", show(s.rawEnabled),
+                  "start/duration", show(s.start), show(s.duration), "usable", show(s.usable),
+                  "rage cost", show(s.cost))
+            return
+        end
+        print("Talents", state.talents.source, "Enrage", show(state.talents.ranks[12317]),
+              "Spearing Strike learned", show(state.spells[1310222].known),
+              "Improved Tactical Mastery", show(state.talents.ranks[12295]))
+        state.label = arg:sub(1, 32)
+        table.insert(db.samples, state)
+        while #db.samples > 20 do table.remove(db.samples, 1) end
+        print("EzWarrior saved", state.label, "build", show(state.client.build),
+              "TOC", show(state.client.toc), state.stance, show(state.rage), "/", show(state.max))
+        for _, id in ipairs({23894, 1680, 11567, 20569, 20662, 11597}) do
+            local s = state.spells[id]
+            print(id, show(s.name), "known", show(s.known), "cost", show(s.cost),
+                  "duration", show(s.duration))
+        end
+    end
+end

@@ -1,0 +1,11 @@
+# Roadmap
+
+| Milestone | Deliverable | Exit test |
+|---|---|---|
+| 1 · client validation pending | Rage, stance, ready-only rows and local diagnostics | Complete the M1 test card. Resolve unknown IDs and GCD flicker. Verify spent icons stay hidden across stances and return on expiry. |
+| 2 · observations | Learned ranks, effective costs, Gnome buffs, stance retention, reactive windows, GCD and both swing clocks | Replay anonymized observations for changes in haste, target, aura and stance. Verify cost rounding against actual spends. |
+| 3 · decisions | Manual Mono/Cleave, pure dual-wield Fury priorities and three advice channels | Check threshold boundaries, queue conflicts, proc expiry, swaps, Execute and missing data against the pinned APL. Document deliberate differences. |
+| 4 · raid testing | Configurable placement and cooldown groups, encounter policy, profiling | Verify with raid events, performance measurements and recorded scenarios. |
+| Later | Separate Fury/Prot profile | Define tank-specific requirements and tests before sharing any Fury policy. |
+
+Before adjusting priorities compare both builds in both modes using [the evidence log](VALIDATION.md). Keep encounter-specific differences separate from general rules.

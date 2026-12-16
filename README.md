@@ -1,2 +1,20 @@
 # EzWarrior
 Combat HUD and rotation assistant for WoW Forever Warriors
+
+**EzWarrior 0.1.1-alpha** is the installable addon. This first build is for level 60 dual-wield Fury. It has not yet been tested inside Forever.
+
+## Try it tonight
+
+1. From the extracted source tree, copy only the inner `EzWarrior` directory to the Forever client's `Interface/AddOns/`. Check for `Interface/AddOns/EzWarrior/EzWarrior.toc`. Preserve case on Linux.
+2. Restart the client, enable EzWarrior on your Warrior and log in. Look below the character for stance, rage and three rows of ready icons.
+3. Run `/ezw diag baseline`, then follow [the test card](docs/CLIENT.md). Use `/ezw spell 1680` for one Whirlwind reading. No chat messages are sent to other players.
+
+**Ready means the spell's own cooldown is clear.** A visible icon can still require rage, a target or another stance. Rows compact on use. ROT tracks Bloodthirst, Whirlwind and Spearing Strike. OFF tracks Death Wish, Recklessness, Reckless Swings and Eureka! UTIL tracks Bloodrage, Berserker Rage, Pummel, Intercept and Escape Artist. Only recognized, learned IDs are shown. No recommendations, casts, mode switch or swing timers yet.
+
+## Development
+
+Run `lua5.1 tests/run.lua` or `texlua tests/run.lua` from the repository root. Tests exercise the pure model and a simulated client. See [specification and decisions](docs/DESIGN.md), [roadmap](docs/ROADMAP.md), [mechanics](docs/MECHANICS.md) and [Fury priority analysis](docs/APL.md).
+
+The offline reference APL is from [WoWSims Forever](https://github.com/wowsims/forever), © 2022 wowsims team, [MIT](reference/LICENSE). The addon loads none of the reference files.
+
+[Build fixtures and Warcraft Logs validation](docs/VALIDATION.md) cover both 17/34/0 and 18/33/0. Talent reads and mode capabilities are diagnostic only. The definition map uses WoWSims data under the MIT license linked above.
