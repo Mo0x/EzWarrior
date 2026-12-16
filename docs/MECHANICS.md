@@ -27,3 +27,9 @@ Links use the [pinned revision](APL.md). See [racial implementation](https://git
 ## API hypotheses
 
 [Community compatibility report](https://github.com/daniam-dev/wow-forever-addons/blob/main/docs/compatibility.md) reports interface 16001 and Lua 5.1 for 1.60.1. [Generated API inventory](https://github.com/Atraeau/WoW-Addons/blob/main/types/WowForeverAPI.lua) includes C_Spell, C_SpellBook and C_UnitAuras functions. Function names do not prove combat availability, unrestricted returns, event timing or ID coverage. Probe 61304 is provisional. No Classic or Retail cost table is used.
+
+## Swing evidence · 0.2.0
+
+[Forever native event observations](https://github.com/ssdeanx/SwedgeTimer/blob/main/swing_source.lua) describe PLAYER_SWING(durationSeconds, type) with MainHand 0, OffHand 1 and Ranged 2. [Beta haste observations](https://github.com/Ralgathor/LibClassicSwingTimerAPI/blob/main/docs/HASTE_API_BUG_REPORT.md) motivate testing inter-swing speed changes again. Queue probes use C_Spell.IsCurrentSpell or its legacy equivalent for 11567, 25286 and 20569. Confirm per-rank visibility in combat.
+
+[WoWSims EV-0053](https://github.com/wowsims/forever/blob/0413794df13ccefc801c7fd2b789ecb720919c76/docs/evidence/EV-0053-white-crit-doubles-swing-rage.md) measured doubled rage on critical white swings in October, build unspecified. Synthetic examples are not current character probabilities. Never infer hit probability from bonus hit alone or assume that a timer restart means damage landed.

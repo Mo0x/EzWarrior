@@ -28,3 +28,12 @@ Run `/reload` or log out normally to flush samples. Under the Forever client loo
 Disable any previous prototype that registers /ezw. Run `/ezw diag talents` and compare the reported Enrage rank, Improved Tactical Mastery rank and Spearing Strike knowledge against the talent UI and spellbook. Check `/ezw spell 1310222` in both Battle and Berserker. A learned spell should remain visible when ready across both stances. If you already have another build available, repeat after switching. There is no need to pay to respec for this test.
 
 Inspect the saved talents.source (traits, unmapped, error or unavailable), definitions, ranks and modes fields. Verify both queue IDs, effective costs, rank upgrades and the stance flag. Report a missing rank as unknown. Do not treat it as zero.
+
+## 0.2.0 · two-hand timing test
+
+1. Run `/ezw reaction`. Note the manual budget and world latency in milliseconds. The initial 350 ms is an adjustable estimate. Try `/ezw reaction 450` if decisions still feel rushed.
+2. Run `/ezw trace on` just before a short test. Start normal dual-wield attacks. Check each timer starts after that hand swings, counts down and disappears when events stop. Compare with the native timer through haste changes, misses, target switches and range breaks.
+3. Queue HS early, manually cancel one, allow the next to land and repeat with Cleave. Check the MH indicator. LATE should retain queue information. Compare the indicator against your action bar. Watch for an unsupported PLAYER_SWING message or a stuck dash.
+4. Use `/ezw diag swings` in combat. Run `/ezw trace off` then `/reload`. The last 120 changes are stored locally in the character's EzWarrior.lua. Starting a new trace replaces the previous trace. Record both stances around the spear manually. No need to risk a late swap to collect data.
+
+Trace entries are observed events, not hardware presses or hit classifications. A hand event records last sampled rage and queue. Follow-up updates record state changes. Verify timing against a combat log before attributing rage changes to any one hand.

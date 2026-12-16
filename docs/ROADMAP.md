@@ -11,3 +11,5 @@
 Before adjusting priorities compare both builds in both modes using [the evidence log](VALIDATION.md). Keep encounter-specific differences separate from general rules.
 
 The [offline cycle comparison](CYCLE.md) precedes live recommendations. In-game validation of costs, queue state and stance timing remains open.
+
+0.2.0 adds native swing countdowns, an adjustable manual timing budget and queue diagnostics for M2. Confirm hand attribution, haste behavior and effective attack probabilities before using projections live.

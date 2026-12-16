@@ -4,15 +4,33 @@ local function show(v)
     return tostring(v)
 end
 
-function EZ.installDiagnostics()
+function EZ.installDiagnostics(swing)
     EzWarriorDB = EzWarriorDB or {}
     local db = EzWarriorDB
     db.samples = db.samples or {}
+    swing.reaction = db.reaction or 350
     SLASH_EZWARRIOR1 = "/ezw"
     SlashCmdList.EZWARRIOR = function(msg)
         local command, arg = msg:match("^%s*(%S*)%s*(.-)%s*$")
+        if command == "reaction" then
+            local ms = tonumber(arg)
+            if ms and ms >= 100 and ms <= 1500 then
+                db.reaction = math.floor(ms)
+                swing.reaction = db.reaction
+            end
+            print("EzWarrior reaction (100-1500 ms)",swing.reaction,"world ms",show(swing.latency))
+            return
+        elseif command == "trace" then
+            if arg == "on" then
+                swing.trace = {}
+                db.trace = swing.trace
+                swing.tracing = true
+            elseif arg == "off" then swing.tracing = false end
+            print("EzWarrior trace",swing.tracing and "on" or "off",#swing.trace)
+            return
+        end
         if command ~= "diag" and command ~= "spell" then
-            print("EzWarrior 0.1.1 | /ezw diag [label] | /ezw spell <id>")
+            print("EzWarrior 0.2.0 | /ezw reaction [ms] | /ezw trace on/off | /ezw diag [label] | /ezw spell <id>")
             return
         end
         local state = EZ.snapshot(true)
@@ -27,6 +45,10 @@ function EZ.installDiagnostics()
         print("Talents", state.talents.source, "Enrage", show(state.talents.ranks[12317]),
               "Spearing Strike learned", show(state.spells[1310222].known),
               "Improved Tactical Mastery", show(state.talents.ranks[12295]))
+        state.swing = {mh=EZ.remaining(swing.clocks.MH,state.time),
+            oh=EZ.remaining(swing.clocks.OH,state.time),queue=EZ.queueState(),
+            reaction=swing.reaction,worldMs=swing.latency}
+        print("Swing MH/OH",show(state.swing.mh),show(state.swing.oh),"queue",state.swing.queue)
         state.label = arg:sub(1, 32)
         table.insert(db.samples, state)
         while #db.samples > 20 do table.remove(db.samples, 1) end

@@ -33,7 +33,7 @@ function EZ.createHUD()
         end
         rows[i] = row
     end
-    return function(view)
+    local function draw(view)
         local valid = view.max and view.max > 0 and view.rage
         bar:SetMinMaxValues(0, valid and view.max or 1)
         bar:SetValue(valid and view.rage or 0)
@@ -45,6 +45,44 @@ function EZ.createHUD()
             for j, icon in ipairs(row) do
                 if icons[j] then icon:SetTexture(icons[j]) end
                 icon:SetShown(icons[j] ~= nil)
+            end
+        end
+    end
+    return draw, EZ.createSwingHUD(frame), frame
+end
+
+
+function EZ.createSwingHUD(parent)
+    local bars = {}
+    for i, hand in ipairs({"MH","OH"}) do
+        local bar = CreateFrame("StatusBar", nil, parent)
+        bar:SetSize(216, 16)
+        bar:SetPoint("TOP", parent, "BOTTOM", 0, -4-(i-1)*18)
+        bar:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
+        bar:SetMinMaxValues(0,1)
+        local bg = bar:CreateTexture(nil, "BACKGROUND")
+        bg:SetAllPoints()
+        bg:SetColorTexture(0.04,0.04,0.05,0.85)
+        local name, status, timer = label(bar,5,0), label(bar,42,0), label(bar,175,0)
+        name:SetText(hand)
+        status:SetTextColor(1,1,1)
+        timer:SetTextColor(1,1,1)
+        bar:SetShown(false)
+        bars[hand] = {bar=bar,status=status,timer=timer}
+    end
+    return function(state, now)
+        for hand, row in pairs(bars) do
+            local clock = state.clocks[hand]
+            local left = EZ.remaining(clock,now)
+            row.bar:SetShown(left ~= nil)
+            if left then
+                local late = hand == "MH" and not EZ.hasTime(left,state.reaction,state.latency)
+                if late then row.bar:SetStatusBarColor(.32,.31,.32)
+                elseif hand == "MH" then row.bar:SetStatusBarColor(.04,.44,.47)
+                else row.bar:SetStatusBarColor(.25,.29,.55) end
+                row.bar:SetValue(left/clock.duration)
+                row.timer:SetText(string.format("%.2f",left))
+                row.status:SetText(hand == "MH" and (state.queue .. (late and "  LATE" or "")) or "")
             end
         end
     end

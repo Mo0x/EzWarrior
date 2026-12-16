@@ -1,10 +1,14 @@
 local _, EZ = ...
 local S, B, A = C_Spell or {}, C_SpellBook or {}, C_UnitAuras or {}
 local rageType = Enum and Enum.PowerType and Enum.PowerType.Rage or 1
+local function readable(v)
+    return not issecretvalue or not issecretvalue(v)
+end
+
 local function read(fn, ...)
     if not fn then return nil end
     local ok, a, b, c, d = pcall(fn, ...)
-    if ok then return a, b, c, d end
+    if ok and readable(a) and readable(b) and readable(c) and readable(d) then return a, b, c, d end
     return nil
 end
 
@@ -24,6 +28,7 @@ local function cooldown(id)
     else
         start, duration, enabled = read(GetSpellCooldown, id)
     end
+    if not readable(start) or not readable(duration) or not readable(enabled) then return {} end
     return {start = start, duration = duration, enabled = enabled == true or enabled == 1,
             rawEnabled = enabled}
 end
@@ -37,7 +42,7 @@ local function spell(id, detail)
         s.usable, s.lowPower = read(S.IsSpellUsable or IsUsableSpell, id)
         local costs = read(S.GetSpellPowerCost or GetSpellPowerCost, id)
         for _, cost in ipairs(costs or {}) do
-            if cost.type == rageType then s.cost = cost.cost end
+            if readable(cost.type) and readable(cost.cost) and cost.type == rageType then s.cost = cost.cost end
         end
     end
     return s
@@ -85,4 +90,29 @@ function EZ.snapshot(detail)
         state.modes = {Mono=EZ.capabilities(state, "Mono"), Cleave=EZ.capabilities(state, "Cleave")}
     end
     return state
+end
+
+function EZ.swingEvent(duration, kind)
+    if not readable(duration) or not readable(kind) then return end
+    local types = Enum and Enum.PlayerSwingType or {MainHand=0, OffHand=1}
+    if kind == types.MainHand then return "MH", duration end
+    if kind == types.OffHand then return "OH", duration end
+end
+
+function EZ.worldLatency()
+    local _, _, _, ms = read(GetNetStats)
+    if readable(ms) and type(ms) == "number" and ms >= 0 then return ms end
+end
+
+function EZ.queueState()
+    local unknown = false
+    for _, id in ipairs({11567,25286,20569}) do
+        local value = read(S.IsCurrentSpell or IsCurrentSpell, id)
+        if not readable(value) or value == nil then
+            unknown = true
+        elseif value == true or value == 1 then
+            return id == 20569 and "Cleave" or "HS"
+        end
+    end
+    return unknown and "?" or "-"
 end

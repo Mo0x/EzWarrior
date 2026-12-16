@@ -1,7 +1,7 @@
 # EzWarrior
 Combat HUD and rotation assistant for WoW Forever Warriors
 
-**EzWarrior 0.1.1-alpha** is the installable addon. This first build is for level 60 dual-wield Fury. It has not yet been tested inside Forever.
+**EzWarrior 0.2.0-alpha** is the installable addon. This first build is for level 60 dual-wield Fury. It has not yet been tested inside Forever.
 
 ## Try it tonight
 
@@ -9,7 +9,9 @@ Combat HUD and rotation assistant for WoW Forever Warriors
 2. Restart the client, enable EzWarrior on your Warrior and log in. Look below the character for stance, rage and three rows of ready icons.
 3. Run `/ezw diag baseline`, then follow [the test card](docs/CLIENT.md). Use `/ezw spell 1680` for one Whirlwind reading. No chat messages are sent to other players.
 
-**Ready means the spell's own cooldown is clear.** A visible icon can still require rage, a target or another stance. Rows compact on use. ROT tracks Bloodthirst, Whirlwind and Spearing Strike. OFF tracks Death Wish, Recklessness, Reckless Swings and Eureka! UTIL tracks Bloodrage, Berserker Rage, Pummel, Intercept and Escape Artist. Only recognized, learned IDs are shown. No recommendations, casts, mode switch or swing timers yet.
+**Ready means the spell's own cooldown is clear.** A visible icon can still require rage, a target or another stance. Rows compact on use. ROT tracks Bloodthirst, Whirlwind and Spearing Strike. OFF tracks Death Wish, Recklessness, Reckless Swings and Eureka! UTIL tracks Bloodrage, Berserker Rage, Pummel, Intercept and Escape Artist. Only recognized, learned IDs are shown. No recommendations, casts or mode switch yet.
+
+MH and OH count down separately after their first observed swings. MH shows HS, Cleave, a dash for no detected queue or ? for unavailable data. LATE means little time remains for a new press. It does not mean cancel. Use `/ezw reaction 350` to set the manual buffer in milliseconds. World latency is added when available.
 
 ## Development
 
