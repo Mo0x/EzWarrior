@@ -15,3 +15,5 @@ The [offline cycle comparison](CYCLE.md) precedes live recommendations. In-game 
 0.2.0 adds native swing countdowns, an adjustable manual timing budget and queue diagnostics for M2. Confirm hand attribution, haste behavior and effective attack probabilities before using projections live.
 
 0.3.0 adds a descriptive burst panel for M2. Confirm item timers, slot configuration and aura reads before evaluating Execute alignment or use-count recommendations.
+
+Offline cooldown comparison now measures uses and clipped uptime separately. Validate kill estimates, target uptime and damage per window before suggesting holds.

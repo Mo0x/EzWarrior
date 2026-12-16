@@ -45,3 +45,9 @@ whiteRisk accepts one calibrated white swing distribution per hand with uncondit
 ## Burst visibility
 
 Burst.lua derives a separate summary from a timestamped snapshot. Leave the existing ready-only rows intact. Use independent timers for potion and racial even when their nominal durations match. Only learned major spells and configured items count. Unknown cooldowns block FULL CDs. Display BR and rotational spenders independently so a short timer cannot suppress the major signal. The summary describes current readiness, with no prediction of kill time, future shared lockouts or guaranteed rage income. Item cooldowns never use the spell GCD exception.
+
+## Offline cooldown comparison
+
+BurstPlan.lua compares first use at readiness with first use at or after a chosen time. All inputs are seconds relative to now. Later casts occur immediately on cooldown. Count a partial final window toward active seconds and casts, excluding casts at death. The latest first start preserves the maximum number of complete windows only. Waiting can still sacrifice partial uptime. The CLI assumes both spells are ready, with base values from [Forever Eureka](https://www.wowhead.com/forever/spell=1259813/eureka) and [Death Wish](https://www.wowhead.com/forever/spell=12328/death-wish).
+
+Example for 150 seconds with Execute expected at 130 seconds. Eureka at 10 and 130 and Death Wish at 120 cover the start of Execute and fit all 46 combined buff-seconds, including overlap. The times are illustrative. No target downtime, rage, latency, damage weighting, shared locks or automatic Execute estimate is modeled. The CLI compares each cooldown independently. Keep this experiment outside the TOC until effective timings are measured.

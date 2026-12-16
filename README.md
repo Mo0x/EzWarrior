@@ -30,3 +30,7 @@ Above rage, FULL CDs means all tracked majors report clear cooldowns. Otherwise 
 - Default potion is Mighty Rage Potion. Use `/ezw pot 13442` to restore it, substitute another potion item ID or use `/ezw pot 0` to exclude it.
 - Use `/ezw trinkets 13` for upper, `/ezw trinkets 14` for lower, `/ezw trinkets both` or `/ezw trinkets off` (default). Select only on-use slots and revisit after gear changes.
 - Settings persist per character. Check with `/ezw diag burst`. FULL CDs cannot guarantee simultaneous use, sufficient rage, a valid stance or optimal timing. Watch for shared cooldowns.
+
+## Offline cooldown comparison
+
+Run `texlua experiments/compare.lua 150 130 10` from the repository root. This compares first use now against holding until 130 seconds, with a projected 150-second kill and an alternate 140-second kill. Change these seconds to test a different fight. See [timing assumptions](docs/DESIGN.md#offline-cooldown-comparison).
