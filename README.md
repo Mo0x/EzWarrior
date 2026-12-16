@@ -18,3 +18,5 @@ Run `lua5.1 tests/run.lua` or `texlua tests/run.lua` from the repository root. T
 The offline reference APL is from [WoWSims Forever](https://github.com/wowsims/forever), © 2022 wowsims team, [MIT](reference/LICENSE). The addon loads none of the reference files.
 
 [Build fixtures and Warcraft Logs validation](docs/VALIDATION.md) cover both 17/34/0 and 18/33/0. Talent reads and mode capabilities are diagnostic only. The definition map uses WoWSims data under the MIT license linked above.
+
+See [the offline Fury cycle experiment](docs/CYCLE.md) for MythicSim and Wowhead comparisons. It runs in the test suite only.

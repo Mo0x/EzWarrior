@@ -161,4 +161,5 @@ function IsSpellKnown() return true end
 function GetSpellTexture() return 42 end
 loadModule("API.lua")
 eq(EZ.model(EZ.snapshot()).rows[1][1],42,"tuple fallback")
+dofile("tests/cycle.lua")(eq)
 print(_VERSION, count .. " checks passed")
