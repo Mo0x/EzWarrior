@@ -13,3 +13,5 @@ Before adjusting priorities compare both builds in both modes using [the evidenc
 The [offline cycle comparison](CYCLE.md) precedes live recommendations. In-game validation of costs, queue state and stance timing remains open.
 
 0.2.0 adds native swing countdowns, an adjustable manual timing budget and queue diagnostics for M2. Confirm hand attribution, haste behavior and effective attack probabilities before using projections live.
+
+0.3.0 adds a descriptive burst panel for M2. Confirm item timers, slot configuration and aura reads before evaluating Execute alignment or use-count recommendations.

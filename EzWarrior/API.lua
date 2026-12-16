@@ -61,12 +61,41 @@ local function stance()
     return "?"
 end
 
+local function items()
+    local db, api = EzWarriorDB or {}, C_Item or {}
+    local result = {}
+    local id = db.potion or 13442
+    if id > 0 then
+        local count = read(api.GetItemCount or GetItemCount,id)
+        local pot = {id=id,count=count}
+        if count and count > 0 then
+            local start,duration,enabled = read(api.GetItemCooldown or (C_Container and C_Container.GetItemCooldown) or GetItemCooldown,id)
+            pot.start,pot.duration,pot.enabled = start,duration,enabled == 1 or enabled == true
+        end
+        result.pot = pot
+    end
+    for slot=13,14 do
+        if db.trinkets == "both" or db.trinkets == tostring(slot) then
+            local item = {id=read(GetInventoryItemID,"player",slot)}
+            if item.id then
+                local start,duration,enabled = read(GetInventoryItemCooldown,"player",slot)
+                item.start,item.duration,item.enabled = start,duration,enabled == 1 or enabled == true
+            end
+            result[slot] = item
+        end
+    end
+    return result
+end
+
 function EZ.snapshot(detail)
     local state = {
         rage = read(UnitPower, "player", rageType),
         max = read(UnitPowerMax, "player", rageType),
         stance = stance(), gcd = cooldown(61304), spells = {},
     }
+    state.time, state.items = GetTime(), items()
+    local aura = read(A.GetPlayerAuraBySpellID,1259813)
+    if aura and readable(aura.expirationTime) then state.eurekaEnd = aura.expirationTime end
     for _, group in ipairs(EZ.groups) do
         for _, id in ipairs(group.ids) do state.spells[id] = spell(id, detail) end
     end
@@ -79,7 +108,6 @@ function EZ.snapshot(detail)
         state.form = read(GetShapeshiftForm)
         state.rawRage = read(UnitPower, "player", rageType, true)
         state.rawMax = read(UnitPowerMax, "player", rageType, true)
-        state.time = GetTime()
         state.auras = {}
         for _, id in ipairs({1259813, 1282733, 1329555, 1323969}) do
             if A.GetPlayerAuraBySpellID then

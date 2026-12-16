@@ -33,3 +33,7 @@ Links use the [pinned revision](APL.md). See [racial implementation](https://git
 [Forever native event observations](https://github.com/ssdeanx/SwedgeTimer/blob/main/swing_source.lua) describe PLAYER_SWING(durationSeconds, type) with MainHand 0, OffHand 1 and Ranged 2. [Beta haste observations](https://github.com/Ralgathor/LibClassicSwingTimerAPI/blob/main/docs/HASTE_API_BUG_REPORT.md) motivate testing inter-swing speed changes again. Queue probes use C_Spell.IsCurrentSpell or its legacy equivalent for 11567, 25286 and 20569. Confirm per-rank visibility in combat.
 
 [WoWSims EV-0053](https://github.com/wowsims/forever/blob/0413794df13ccefc801c7fd2b789ecb720919c76/docs/evidence/EV-0053-white-crit-doubles-swing-rage.md) measured doubled rage on critical white swings in October, build unspecified. Synthetic examples are not current character probabilities. Never infer hit probability from bonus hit alone or assume that a timer restart means damage landed.
+
+### Burst timing
+
+[Mighty Rage Potion 13442](https://www.wowhead.com/forever/item=13442/mighty-rage-potion) lists 120 seconds. Check actual repeat use and shared locks. For a hypothetical 150-second kill and an 8-second effect on a 120-second cooldown, first use by second 22 permits two complete windows if the second starts immediately when ready. Earlier use buys slack for mechanics and kill-time uncertainty. This arithmetic does not establish an optimal Execute policy.

@@ -1,9 +1,10 @@
 ## Interface: 16001
 ## Title: EzWarrior
 ## Notes: EzWarrior | Fury cooldown HUD and local diagnostics
-## Version: 0.2.0-alpha
+## Version: 0.3.0-alpha
 ## SavedVariablesPerCharacter: EzWarriorDB
 State.lua
+Burst.lua
 Swing.lua
 Talents.lua
 API.lua

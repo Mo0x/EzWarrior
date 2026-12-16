@@ -12,7 +12,15 @@ function EZ.installDiagnostics(swing)
     SLASH_EZWARRIOR1 = "/ezw"
     SlashCmdList.EZWARRIOR = function(msg)
         local command, arg = msg:match("^%s*(%S*)%s*(.-)%s*$")
-        if command == "reaction" then
+        if command == "pot" then
+            if arg:match("^%d+$") and tonumber(arg) < 10000000 then db.potion = tonumber(arg) end
+            print("EzWarrior potion item ID (0 disables)",db.potion or 13442)
+            return
+        elseif command == "trinkets" then
+            if arg=="13" or arg=="14" or arg=="both" or arg=="off" then db.trinkets=arg end
+            print("EzWarrior on-use slots (13/14/both/off)",db.trinkets or "off")
+            return
+        elseif command == "reaction" then
             local ms = tonumber(arg)
             if ms and ms >= 100 and ms <= 1500 then
                 db.reaction = math.floor(ms)
@@ -30,7 +38,8 @@ function EZ.installDiagnostics(swing)
             return
         end
         if command ~= "diag" and command ~= "spell" then
-            print("EzWarrior 0.2.0 | /ezw reaction [ms] | /ezw trace on/off | /ezw diag [label] | /ezw spell <id>")
+            print("/ezw pot <itemID> | /ezw trinkets 13/14/both/off")
+            print("EzWarrior 0.3.0 | /ezw reaction [ms] | /ezw trace on/off | /ezw diag [label] | /ezw spell <id>")
             return
         end
         local state = EZ.snapshot(true)
@@ -49,6 +58,7 @@ function EZ.installDiagnostics(swing)
             oh=EZ.remaining(swing.clocks.OH,state.time),queue=EZ.queueState(),
             reaction=swing.reaction,worldMs=swing.latency}
         print("Swing MH/OH",show(state.swing.mh),show(state.swing.oh),"queue",state.swing.queue)
+        state.burst = EZ.burst(state)
         state.label = arg:sub(1, 32)
         table.insert(db.samples, state)
         while #db.samples > 20 do table.remove(db.samples, 1) end

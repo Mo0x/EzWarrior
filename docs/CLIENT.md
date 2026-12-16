@@ -37,3 +37,9 @@ Inspect the saved talents.source (traits, unmapped, error or unavailable), defin
 4. Use `/ezw diag swings` in combat. Run `/ezw trace off` then `/reload`. The last 120 changes are stored locally in the character's EzWarrior.lua. Starting a new trace replaces the previous trace. Record both stances around the spear manually. No need to risk a late swap to collect data.
 
 Trace entries are observed events, not hardware presses or hit classifications. A hand event records last sampled rage and queue. Follow-up updates record state changes. Verify timing against a combat log before attributing rage changes to any one hand.
+
+## Burst checks for 0.3.0
+
+1. Set on-use slots per README. Save `/ezw diag burst`. Check the fraction against the spellbook, bags and equipped items. Compare an empty bag, a disabled slot and a passive trinket excluded from tracking.
+2. During normal play sample `/ezw diag active` during Eureka. Compare the aura clock, rage room, BT and WW to the client. Check again across a stance swap and GCD. Check BR does not change the major count.
+3. When using a potion or trinket normally, save `/ezw diag locks`. Check both trinket timers, potion count, effective cooldowns, same-fight reuse and whether Eureka stays independent. Check the last potion reads OUT. Verify no false FULL CDs with unreadable combat data. Check for overlap at raid UI scale.

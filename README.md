@@ -1,7 +1,7 @@
 # EzWarrior
 Combat HUD and rotation assistant for WoW Forever Warriors
 
-**EzWarrior 0.2.0-alpha** is the installable addon. This first build is for level 60 dual-wield Fury. It has not yet been tested inside Forever.
+**EzWarrior 0.3.0-alpha** is the installable addon. This first build is for level 60 dual-wield Fury. It has not yet been tested inside Forever.
 
 ## Try it tonight
 
@@ -22,3 +22,11 @@ The offline reference APL is from [WoWSims Forever](https://github.com/wowsims/f
 [Build fixtures and Warcraft Logs validation](docs/VALIDATION.md) cover both 17/34/0 and 18/33/0. Talent reads and mode capabilities are diagnostic only. The definition map uses WoWSims data under the MIT license linked above.
 
 See [the offline Fury cycle experiment](docs/CYCLE.md) for MythicSim and Wowhead comparisons. It runs in the test suite only.
+
+## Burst panel
+
+Above rage, FULL CDs means all tracked majors report clear cooldowns. Otherwise the fraction counts ready majors. EU (Eureka), DW (Death Wish), Reck (Recklessness), Pot and optional T1/T2 count. BR (Berserker Rage), BT and WW are context. UP means cooldown clear, numbers are seconds remaining, OUT means no potion and ? means unavailable data. Rage room shows how much you can gain before capping. Eureka seconds appear only with a readable matching aura.
+
+- Default potion is Mighty Rage Potion. Use `/ezw pot 13442` to restore it, substitute another potion item ID or use `/ezw pot 0` to exclude it.
+- Use `/ezw trinkets 13` for upper, `/ezw trinkets 14` for lower, `/ezw trinkets both` or `/ezw trinkets off` (default). Select only on-use slots and revisit after gear changes.
+- Settings persist per character. Check with `/ezw diag burst`. FULL CDs cannot guarantee simultaneous use, sufficient rage, a valid stance or optimal timing. Watch for shared cooldowns.

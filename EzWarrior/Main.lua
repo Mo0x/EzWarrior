@@ -17,7 +17,7 @@ local function refresh()
     local changed = queue ~= state.queue or snap.rage ~= state.rage or snap.stance ~= state.stance
     state.queue, state.rage, state.stance = queue, snap.rage, snap.stance
     if changed then record(snap.stance,GetTime()) end
-    render(EZ.model(snap))
+    render(EZ.model(snap), EZ.burst(snap))
 end
 
 local elapsed = 0
@@ -46,6 +46,7 @@ events:SetScript("OnEvent", function(self, event, unit, kind)
             "TRAIT_CONFIG_UPDATED", "PLAYER_TALENT_UPDATE", "PLAYER_SWING",
             "PLAYER_LEAVE_COMBAT", "PLAYER_DEAD", "PLAYER_EQUIPMENT_CHANGED",
             "CURRENT_SPELL_CAST_CHANGED", "ACTIONBAR_UPDATE_STATE",
+            "BAG_UPDATE_DELAYED", "BAG_UPDATE_COOLDOWN",
             "SPELL_UPDATE_COOLDOWN", "ACTIONBAR_UPDATE_COOLDOWN", "UNIT_SPELLCAST_SUCCEEDED",
         }) do
             if not pcall(self.RegisterEvent, self, name) then

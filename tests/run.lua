@@ -154,6 +154,7 @@ local samples = EzWarriorDB.samples
 eq(#samples,20,"bounded")
 eq(samples[1].label,"test2","oldest removed")
 eq(samples[20].spells[23894].cost,27,"observed cost")
+dofile("tests/burst.lua")(eq,EZ)
 dofile("tests/swing.lua")(eq,EZ,frames,function() after() end)
 C_Spell, C_SpellBook = nil, nil
 -- Reload the adapter to exercise legacy globals.

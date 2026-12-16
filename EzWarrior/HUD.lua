@@ -5,6 +5,43 @@ local function label(parent, x, y)
     return text
 end
 
+local function burstPanel(parent)
+    local panel = CreateFrame("Frame", nil, parent)
+    panel:SetSize(306,54)
+    panel:SetPoint("BOTTOM",parent,"TOP",0,4)
+    local bg = panel:CreateTexture(nil,"BACKGROUND")
+    bg:SetAllPoints()
+    bg:SetColorTexture(.025,.03,.05,.88)
+    local title, active, room = label(panel,6,17),label(panel,111,17),label(panel,208,17)
+    active:SetTextColor(.3,.88,1)
+    room:SetTextColor(1,1,1)
+    local slots = {}
+    for i=1,9 do
+        slots[i] = {label(panel,6,-1),label(panel,6,-17)}
+    end
+    return function(b)
+        title:SetText(b.full and "FULL CDs" or ("CDs  "..b.ready.."/"..b.total))
+        if b.full then title:SetTextColor(.35,1,.55) else title:SetTextColor(1,.8,.36) end
+        active:SetText(b.active and ("Eureka "..b.active.."s") or "")
+        room:SetText("Rage room "..(b.space or "?"))
+        for i,pair in ipairs(slots) do
+            local c = b.cells[i]
+            pair[1]:SetShown(c ~= nil)
+            pair[2]:SetShown(c ~= nil)
+            if c then
+                local x = 6 + (9-#b.cells)*17 + (i-1)*34
+                pair[1]:SetPoint("LEFT",panel,"LEFT",x,-1)
+                pair[2]:SetPoint("LEFT",panel,"LEFT",x,-17)
+                pair[1]:SetText(c.name)
+                pair[2]:SetText(c.text)
+                if c.text=="UP" then pair[2]:SetTextColor(.35,1,.55)
+                elseif tonumber(c.text) then pair[2]:SetTextColor(1,1,1)
+                else pair[2]:SetTextColor(1,.48,.35) end
+            end
+        end
+    end
+end
+
 function EZ.createHUD()
     local frame = CreateFrame("Frame", nil, UIParent)
     frame:SetSize(216, 126)
@@ -33,7 +70,10 @@ function EZ.createHUD()
         end
         rows[i] = row
     end
-    local function draw(view)
+    local swing = EZ.createSwingHUD(frame)
+    local burst = burstPanel(frame)
+    local function draw(view, status)
+        burst(status)
         local valid = view.max and view.max > 0 and view.rage
         bar:SetMinMaxValues(0, valid and view.max or 1)
         bar:SetValue(valid and view.rage or 0)
@@ -48,7 +88,7 @@ function EZ.createHUD()
             end
         end
     end
-    return draw, EZ.createSwingHUD(frame), frame
+    return draw, swing, frame
 end
 
 
