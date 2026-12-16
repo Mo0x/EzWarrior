@@ -58,3 +58,15 @@ Seconds from pull. These are selected actions in order. Other action types can i
 2. Align casts, aura changes and resources on pull time. Inspect Battle → Spearing Strike → Berserker, Overpower, Rend, Whirlwind vs Bloodthirst when both available, and Execute windows. Separate next-swing hits from queue decisions. Mark unobservable inputs unknown. Never infer queue time from a hit or a missing cast from absent damage alone.
 3. For each discrepancy record timestamps, APL row, observed action, eligible opportunities, matched examples, confounders and confidence. Compare Spearing Strike use on Giants/Dragonkin and other targets. Separate racial effects from class behavior.
 4. Replay repeatable differences with offline fixtures before changing defaults. A high parse alone cannot establish that the choice caused higher DPS.
+
+## 0.4.0 offline stress grid
+
+3,648 equally weighted synthetic Mono decisions. Rage 30–105, HS cost 15 from the first idle sample, max 105, MH at 500/1100 ms, OH at 300/900/1700 ms then every 1800 ms. One spend at 1500 ms and optionally another at 3000 ms, 25 and 30 in either order. Assume normal gains 12/6, 10% or 25% avoidance, 20% each double and three-quarter gain, otherwise normal. No refunds or cancellation. The 390 ms buffer and 5% risk tolerance are trial parameters.
+
+| Isolated rule | Queues | Mean probability of any unfunded spend |
+|---|---:|---:|
+| At least 40 | 3168 | 17.232% |
+| Above 65 | 1920 | 4.137% |
+| Forecast | 2436 | 3.950% |
+
+The grid includes unavoidable shortfalls. These thresholds isolate one decision and omit the simulator's other rules. The forecast uses the same assumptions as the evaluator. Neither live accuracy nor a DPS advantage follows. Calibrate on separate data before changing live priorities.

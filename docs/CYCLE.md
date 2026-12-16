@@ -34,3 +34,9 @@ Spear options are off, battle (already there), and dance (also allow dedicated e
 ## Evaluation
 
 Hold gear, talents, buffs, target type/count, encounter duration and cooldown policy fixed. Compare WW-first against BT-first, then vary queue thresholds, then off/battle/dance independently. Repeat on 17/34 as a negative control for spear. Track DPS uncertainty, core delays, wasted rage, missed Execute opportunities and rage lost on both swaps. Verify minimum rage, miss behavior, gain timing, swing queue visibility and stance lock on the client before enabling advice.
+
+## Offline sequence experiment
+
+Run `lua5.1 experiments/queue.lua`. Forecast.lua propagates a probability distribution over rage, merging equal balances after each ordered event. Supply MH/OH outcomes, fixed gains or a gain distribution, costs, swap caps and strictly increasing milliseconds. A queued attack replaces only the first MH, pays the supplied cost and earns no white rage. An optional queuedOutcomes distribution permits sensitivity tests before that swing. Stop each path at its first unaffordable spend. Track lost rage from caps and swaps independently.
+
+Sequence.lua exposes gcd, swing and stance. Missing swing advice is distinct from pool, keep, review and late. Supply a window matching the immediate GCD and cost. Exclude swaps and Execute from queue suggestions pending validation. The caller must model future timers, procs, effective costs, rage gains and encounter policy. No Flurry transition model, automatic fight prediction or DPS scoring yet. See [validation](VALIDATION.md).

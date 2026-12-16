@@ -17,3 +17,5 @@ The [offline cycle comparison](CYCLE.md) precedes live recommendations. In-game 
 0.3.0 adds a descriptive burst panel for M2. Confirm item timers, slot configuration and aura reads before evaluating Execute alignment or use-count recommendations.
 
 Offline cooldown comparison now measures uses and clipped uptime separately. Validate kill estimates, target uptime and damage per window before suggesting holds.
+
+0.4.0 delivers a movable HUD, explicit API diagnostics, manual modes, a local recorder and offline sequence tests. 0.3.0 loaded on 71427. Recheck current rage and stance transitions first. Validate recording, saved preferences, GCD, queue and outcome coverage in ordinary combat before estimating probabilities. Then replay both builds and modes with measured timings, proc consumption, effective costs, Execute and burst alignment. Keep live advice disabled until these gates pass.

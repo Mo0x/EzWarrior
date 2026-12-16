@@ -8,10 +8,45 @@ function EZ.installDiagnostics(swing)
     EzWarriorDB = EzWarriorDB or {}
     local db = EzWarriorDB
     db.samples = db.samples or {}
+    db.sessions=db.sessions or {}
+    db.mode=db.mode=="Cleave" and "Cleave" or "Mono"
     swing.reaction = db.reaction or 350
     SLASH_EZWARRIOR1 = "/ezw"
     SlashCmdList.EZWARRIOR = function(msg)
         local command, arg = msg:match("^%s*(%S*)%s*(.-)%s*$")
+        if command=="record" then
+            if arg=="on" or arg=="off" then swing.setRecording(arg=="on") end
+            print("EzWarrior recording",swing.recording and "on" or "off",
+                #db.sessions,"segments",swing.segment and #swing.segment.rows or 0,"current rows",
+                swing.logAvailable and "outcome probe enabled" or "no outcome probe")
+            return
+        elseif command=="unlock" or command=="lock" then
+            swing.unlocked=command=="unlock"
+        elseif command=="scale" then
+            local n=tonumber(arg)
+            if not n or n<.6 or n>2 then print("Scale 0.6 - 2") return end
+            db.scale=n
+        elseif command=="resetpos" then
+            db.x,db.y,db.scale=nil,nil,nil
+        elseif command=="mono" or command=="cleave" then
+            db.mode=command=="mono" and "Mono" or "Cleave"
+        elseif command=="ooc" or command=="utility" or command=="preview" then
+            if arg~="on" and arg~="off" then print("Use on/off") return end
+            if command=="preview" then swing.preview=arg=="on"
+            else db[command]=arg=="on" end
+        else
+            if command=="help" or command=="" then
+                print("EzWarrior 0.4.0 /ezw unlock | lock | resetpos | scale 1.2 | mono | cleave")
+                print("/ezw preview on/off | utility on/off | ooc on/off | record on/off/status")
+                print("/ezw diag [label] | spell ID | reaction ms | trace on/off | pot ID | trinkets 13/14/both/off")
+                return
+            end
+            return swing.legacy(msg)
+        end
+        swing.layout()
+    end
+    swing.legacy=function(msg)
+        local command,arg=msg:match("^%s*(%S*)%s*(.-)%s*$")
         if command == "pot" then
             if arg:match("^%d+$") and tonumber(arg) < 10000000 then db.potion = tonumber(arg) end
             print("EzWarrior potion item ID (0 disables)",db.potion or 13442)
@@ -39,7 +74,7 @@ function EZ.installDiagnostics(swing)
         end
         if command ~= "diag" and command ~= "spell" then
             print("/ezw pot <itemID> | /ezw trinkets 13/14/both/off")
-            print("EzWarrior 0.3.0 | /ezw reaction [ms] | /ezw trace on/off | /ezw diag [label] | /ezw spell <id>")
+            print("EzWarrior 0.4.0 | /ezw reaction [ms] | /ezw trace on/off | /ezw diag [label] | /ezw spell <id>")
             return
         end
         local state = EZ.snapshot(true)
@@ -51,6 +86,8 @@ function EZ.installDiagnostics(swing)
                   "rage cost", show(s.cost))
             return
         end
+        print("Power",state.power.typed,show(state.power.source),"raw",show(state.rawRage),
+            "form",show(state.form),show(state.formSpell),"GCD",state.gcd.status)
         print("Talents", state.talents.source, "Enrage", show(state.talents.ranks[12317]),
               "Spearing Strike learned", show(state.spells[1310222].known),
               "Improved Tactical Mastery", show(state.talents.ranks[12295]))

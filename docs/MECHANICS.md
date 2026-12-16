@@ -1,6 +1,6 @@
 # Forever evidence ledger · 16 December 2026
 
-No entries have been verified on our character. Tooltip values below are base values. Talent adjustments, rank selection, effective costs, timing and API exposure require [client checks](CLIENT.md).
+The first idle observations are listed below. Combat values still need confirmation. Tooltip values below are base values. Talent adjustments, rank selection, effective costs, timing and API exposure require [client checks](CLIENT.md).
 
 ## Published Forever data
 
@@ -37,3 +37,15 @@ Links use the [pinned revision](APL.md). See [racial implementation](https://git
 ### Burst timing
 
 [Mighty Rage Potion 13442](https://www.wowhead.com/forever/item=13442/mighty-rage-potion) lists 120 seconds. Check actual repeat use and shared locks. For a hypothetical 150-second kill and an 8-second effect on a 120-second cooldown, first use by second 22 permits two complete windows if the second starts immediately when ready. Earlier use buys slack for mechanics and kill-time uncertainty. This arithmetic does not establish an optimal Execute policy.
+
+## First installation on build 71427
+
+Six idle 0.3.0 samples from a level 60 enUS Gnome, 1.60.1, interface 16001, project 18, Lua 5.1. See [anonymized fixture](../tests/build71427.lua). The screenshot shows default 0/105 while the addon hid both numbers. All six snapshots lack both current values. The previous reader discarded all returns if any was restricted and did not report nil versus error. This is a possible cause, not a confirmed diagnosis. Zero is truthy in Lua.
+
+Observe the first numeric UnitPower return for Rage, explicit unmodified=false, and default power only when UnitPowerType confirms Rage. Restricted typed readings stay unknown. Compare unmodified=true with both maxima using their observed ratio as a diagnostic only. 1050/105 does not establish a permanent divisor. No raw-only estimate drives the HUD.
+
+All six samples report form 1 and Battle regardless of label. An active form spell now takes precedence over a unique stance aura. Check conflicts. Idle 61304 had no usable timer. Its own cooldown is queried independently of learned status. Never treat missing data as a free GCD.
+
+HS 11567 known, 25286 unknown to the character, reported cost 15. Spearing Strike 1310222 was usable with duration zero and known=false. Trait definition 135480 was absent. The screenshot has a third rotation icon, but the capture time and exact loaded code are unverified. The fixture cannot reproduce that icon. Compare individual spellbook checks and the active talent in a new sample. No build is inferred from this data.
+
+[Forever beta addon kit observations](https://github.com/Thunderz96/forever-addon-kit/tree/8dc297689059dd204bf8663a05aaa36d6a628b76) describe PLAYER_SWING duration and type, restricted health, auras and combat log, and readable UNIT_COMBAT data in some contexts. These are leads for testing only. Event registration success does not establish data access on 71427.

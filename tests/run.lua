@@ -29,7 +29,7 @@ for split, build in pairs(dofile("tests/builds.lua")) do
         eq(c.spearingStrike,build.spear,"learned")
         eq(c.spearInStance,false,"stance restriction")
         eq(c.improvedBerserkerRage,true,"talent present")
-        eq(c.goreDrinker,false,"no proc")
+        eq(c.goreDrinker,nil,"missing rank")
         eq(c.queueCost,12,"observed cost")
     end
     state.stance="Battle"
@@ -41,7 +41,7 @@ for split, build in pairs(dofile("tests/builds.lua")) do
     state.auras[1323969]=true
     state.spells[25286]={known=true,cost=11}
     local c = EZ.capabilities(state,"Mono")
-    eq(c.improvedBerserkerRage,false,"unknown rank")
+    eq(c.improvedBerserkerRage,nil,"unknown rank")
     eq(c.goreDrinker,true,"talent and proc")
     eq(c.queue,25286,"book upgrade")
     eq(c.queueCost,11,"effective cost")
@@ -67,7 +67,11 @@ eq(EZ.ready(s), false, "no GCD API")
 -- Smoke test actual TOC loading, event loop, rendering and local diagnostics.
 local frames, textures, after, tick = {}, {}
 local widget = {}
-function widget:SetScript(_, fn) self.handle = fn end
+function widget:SetScript(k,fn)
+    self.scripts=self.scripts or {}
+    self.scripts[k]=fn
+    self.handle=fn
+end
 function widget:SetValue(value) self.value = value end
 function widget:SetMinMaxValues(_, max) self.max = max end
 function widget:SetTexture(icon) self.icon = icon end
@@ -79,7 +83,7 @@ function widget:CreateTexture()
     return t
 end
 widget.CreateFontString = make
-for name in ("RegisterEvent SetSize SetPoint SetStatusBarTexture SetStatusBarColor SetAllPoints SetColorTexture SetTextColor SetText SetTexCoord"):gmatch("%S+") do
+for name in ("RegisterEvent SetAlpha SetDesaturated UnregisterEvent SetMovable SetClampedToScreen RegisterForDrag EnableMouse ClearAllPoints SetScale SetHeight SetClampRectInsets SetSize SetPoint SetStatusBarTexture SetStatusBarColor SetAllPoints SetColorTexture SetTextColor SetText SetTexCoord"):gmatch("%S+") do
     widget[name] = function() end
 end
 function CreateFrame()
@@ -87,6 +91,11 @@ function CreateFrame()
     table.insert(frames,f)
     return f
 end
+UIParent={GetWidth=function() return 1200 end}
+function widget:EnableMouse(v) self.mouse=v end
+function widget:StopMovingOrSizing() end
+function widget:GetCenter() return 510,220 end
+function widget:GetScale() return 1.2 end
 C_Timer = {After=function(_,fn) after=fn end, NewTicker=function(_,fn) tick=fn end}
 function UnitClass() return "Warrior","WARRIOR" end
 function UnitRace() return "Gnome","Gnome" end
@@ -129,8 +138,8 @@ f:handle("UNIT_POWER_UPDATE","player")
 after()
 eq(frames[3].max,110,"cap change")
 eq(frames[3].value,42,"rage change")
-eq(textures[2].icon,1680,"compact")
-eq(textures[3].shown,false,"hide spent")
+eq(textures[2].shown,false,"spent fixed slot")
+eq(textures[3].shown,true,"fixed WW")
 cd = 0
 tick()
 eq(textures[3].shown,true,"expiry")
@@ -156,6 +165,7 @@ eq(samples[1].label,"test2","oldest removed")
 eq(samples[20].spells[23894].cost,27,"observed cost")
 dofile("tests/burst.lua")(eq,EZ)
 dofile("tests/swing.lua")(eq,EZ,frames,function() after() end)
+dofile("tests/live.lua")(eq,EZ,frames,function() after() end,loadModule)
 C_Spell, C_SpellBook = nil, nil
 -- Reload the adapter to exercise legacy globals.
 function GetSpellCooldown() return 0,0,1 end
@@ -166,4 +176,5 @@ eq(EZ.model(EZ.snapshot()).rows[1][1],42,"tuple fallback")
 dofile("tests/cycle.lua")(eq)
 dofile("tests/weave.lua")(eq)
 dofile("tests/plan.lua")(eq)
+dofile("tests/forecast.lua")(eq)
 print(_VERSION, count .. " checks passed")

@@ -2,16 +2,17 @@
 
 ## First playable slice
 
-A level 60 Fury Warrior should be able to see current rage, capacity, stance and which personal timers have expired without paging action bars. M1 uses a fixed frame 160 UI units below center. It loads only on Warriors, including other levels for diagnosis. The target build uses trained top ranks. No specialization inference.
+A level 60 Fury Warrior should be able to see current rage, capacity, stance and which personal timers have expired without paging action bars. The frame defaults to 225 UI units above the bottom center. It loads only on Warriors, including other levels for diagnosis. The target build uses trained top ranks. No specialization inference.
 
-Input events → one deferred read per burst → snapshot → pure view model → existing textures. A half-second fallback refresh covers missed expiry events. The controller filters other units. The diagnostic command takes an independent detailed reading and keeps only the last 20 labeled samples per character. No continuous log or network transmission.
+Input events → one deferred read per burst → snapshot → pure view model → existing textures. A half-second fallback refresh covers missed expiry events. The controller filters other units. The diagnostic command takes an independent detailed reading and keeps only the last 20 labeled samples per character. Recording is opt-in and local.
 
 | Module | Contract |
 |---|---|
-| API | Read displayed power and cap, stance aura or form, GCD probe and learned spell records keyed by numeric ID. Detailed reads add raw units, costs, client and aura evidence. |
-| State | Input is a snapshot. Output is rage, max, stance and ordered dense lists of texture IDs. No mutation, time calls, frames or global game dependencies. |
-| HUD | Create once. Render the model, hide unused slots and empty labels. Show unknown power as ? / ?. |
+| API | Read displayed power and cap, active form then unique stance aura, GCD probe and learned spell records keyed by numeric ID. Detailed reads add raw units, costs, client and aura evidence. |
+| State | Input is a snapshot. Output is rage, max, stance and fixed icon slots, usability and compatibility lists. No mutation, time calls, frames or global game dependencies. |
+| HUD | Create once. Render the model, hide unused slots and empty labels. Preserve the cap when current power is unknown. |
 | Main | Own login, event filtering, coalescing and fallback timer. |
+| Recorder | Store bounded observations and state deltas in combat segments. |
 | Diagnostics | Register local slash commands and manage bounded SavedVariables. |
 
 ## Decisions
@@ -51,3 +52,11 @@ Burst.lua derives a separate summary from a timestamped snapshot. Leave the exis
 BurstPlan.lua compares first use at readiness with first use at or after a chosen time. All inputs are seconds relative to now. Later casts occur immediately on cooldown. Count a partial final window toward active seconds and casts, excluding casts at death. The latest first start preserves the maximum number of complete windows only. Waiting can still sacrifice partial uptime. The CLI assumes both spells are ready, with base values from [Forever Eureka](https://www.wowhead.com/forever/spell=1259813/eureka) and [Death Wish](https://www.wowhead.com/forever/spell=12328/death-wish).
 
 Example for 150 seconds with Execute expected at 130 seconds. Eureka at 10 and 130 and Death Wish at 120 cover the start of Execute and fit all 46 combined buff-seconds, including overlap. The times are illustrative. No target downtime, rage, latency, damage weighting, shared locks or automatic Execute estimate is modeled. The CLI compares each cooldown independently. Keep this experiment outside the TOC until effective timings are measured.
+
+## 0.4.0 recording contract
+
+PLAYER_REGEN_DISABLED and PLAYER_REGEN_ENABLED define combat segments. Enabling mid-combat starts a partial segment. Stop, logout and world transitions close it. Keep the last eight segments, each capped at 600 rows with a truncation flag. An active recording never resumes automatically after reload. The older 120-event swing trace and 20 diagnostic samples remain independent.
+
+Row t is milliseconds since segment start. Elapsed time, swing durations, cooldown and aura end offsets are seconds. The first sample carries all tracked fields. Apply later changes by key. A zero timer means clear, ? means unknown and false is distinct from missing. Cooldowns are raw observed timers and can include a GCD. Samples are coalesced with a 0.5 second fallback, so short events can be missed. MH/OH rows are timing events. Cast rows record successful spell IDs when readable. Unit rows identify a recipient only. Player-source combat-log rows are separate and may overlap unit rows. Never add both streams or infer an outcome by proximity. No inferred hits, names, chat, combat GUIDs, wall-clock times or raw client errors enter the recorder.
+
+Preview replaces the view after live observation. It never writes to the model used by diagnostics. The HUD is click-through unless explicitly unlocked.

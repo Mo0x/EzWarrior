@@ -1,109 +1,120 @@
-local _, EZ = ...
-local function label(parent, x, y)
-    local text = parent:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    text:SetPoint("LEFT", parent, "LEFT", x, y)
-    return text
+local _,EZ=...
+local function label(parent,x,y,font,anchor)
+    local f=parent:CreateFontString(nil,"OVERLAY",font or "GameFontNormalSmall")
+    f:SetPoint("LEFT",parent,anchor or "LEFT",x,y)
+    f:SetTextColor(1,1,1)
+    return f
 end
 
-local function burstPanel(parent)
-    local panel = CreateFrame("Frame", nil, parent)
-    panel:SetSize(306,54)
-    panel:SetPoint("BOTTOM",parent,"TOP",0,4)
-    local bg = panel:CreateTexture(nil,"BACKGROUND")
-    bg:SetAllPoints()
-    bg:SetColorTexture(.025,.03,.05,.88)
-    local title, active, room = label(panel,6,17),label(panel,111,17),label(panel,208,17)
-    active:SetTextColor(.3,.88,1)
-    room:SetTextColor(1,1,1)
-    local slots = {}
-    for i=1,9 do
-        slots[i] = {label(panel,6,-1),label(panel,6,-17)}
-    end
-    return function(b)
-        title:SetText(b.full and "FULL CDs" or ("CDs  "..b.ready.."/"..b.total))
-        if b.full then title:SetTextColor(.35,1,.55) else title:SetTextColor(1,.8,.36) end
-        active:SetText(b.active and ("Eureka "..b.active.."s") or "")
-        room:SetText("Rage room "..(b.space or "?"))
-        for i,pair in ipairs(slots) do
-            local c = b.cells[i]
-            pair[1]:SetShown(c ~= nil)
-            pair[2]:SetShown(c ~= nil)
-            if c then
-                local x = 6 + (9-#b.cells)*17 + (i-1)*34
-                pair[1]:SetPoint("LEFT",panel,"LEFT",x,-1)
-                pair[2]:SetPoint("LEFT",panel,"LEFT",x,-17)
-                pair[1]:SetText(c.name)
-                pair[2]:SetText(c.text)
-                if c.text=="UP" then pair[2]:SetTextColor(.35,1,.55)
-                elseif tonumber(c.text) then pair[2]:SetTextColor(1,1,1)
-                else pair[2]:SetTextColor(1,.48,.35) end
-            end
-        end
-    end
+local function background(f)
+    local t=f:CreateTexture(nil,"BACKGROUND")
+    t:SetAllPoints()
+    t:SetColorTexture(.025,.034,.055,.89)
+end
+
+local function position(f,db)
+    f:ClearAllPoints()
+    f:SetScale(db.scale or 1)
+    f:SetPoint("CENTER",UIParent,"BOTTOM",db.x or 0,db.y or 225)
+end
+
+function EZ.layout(f,db,unlocked)
+    f:EnableMouse(unlocked)
+    position(f,db)
 end
 
 function EZ.createHUD()
-    local frame = CreateFrame("Frame", nil, UIParent)
-    frame:SetSize(216, 126)
-    frame:SetPoint("CENTER", UIParent, "CENTER", 0, -160)
-    local bar = CreateFrame("StatusBar", nil, frame)
-    bar:SetSize(216, 22)
-    bar:SetPoint("TOP")
+    local frame=CreateFrame("Frame",nil,UIParent)
+    frame:SetSize(308,118)
+    frame:SetMovable(true)
+    frame:SetClampedToScreen(true)
+    frame:RegisterForDrag("LeftButton")
+    frame:SetScript("OnDragStart",function(f) f:StartMoving() end)
+    frame:SetScript("OnDragStop",function(f)
+        f:StopMovingOrSizing()
+        local x,y=f:GetCenter()
+        local db=EzWarriorDB
+        db.x=x-UIParent:GetWidth()/(2*f:GetScale())
+        db.y=y
+        position(f,db)
+    end)
+    local bar=CreateFrame("StatusBar",nil,frame)
+    bar:SetSize(300,30)
+    bar:SetPoint("TOP",0,-21)
     bar:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
-    bar:SetStatusBarColor(0.74, 0.07, 0.12)
-    local bg = bar:CreateTexture(nil, "BACKGROUND")
-    bg:SetAllPoints()
-    bg:SetColorTexture(0.05, 0.04, 0.06, 0.86)
-    local stance, rage = label(bar, 8, 0), label(bar, 132, 0)
-    rage:SetTextColor(1, 1, 1)
-    local rows = {}
-    for i, group in ipairs(EZ.groups) do
-        local y = 57 - 34 * i
-        local row = {title = label(frame, 0, y)}
-        row.title:SetText(group.label)
-        for j = 1, #group.ids do
-            local icon = frame:CreateTexture(nil, "ARTWORK")
-            icon:SetSize(30, 30)
-            icon:SetPoint("LEFT", frame, "LEFT", 42 + (j-1)*34, y)
-            icon:SetTexCoord(.07, .93, .07, .93)
-            row[j] = icon
+    bar:SetStatusBarColor(.73,.09,.13)
+    background(bar)
+    local stance=label(bar,7,0,"GameFontNormal")
+    local rage=label(bar,102,0,"GameFontNormalLarge")
+    local mode=label(bar,241,0,"GameFontNormal")
+    local title=label(frame,6,-10,"GameFontNormal","TOPLEFT")
+    local status=label(frame,105,-10,nil,"TOPLEFT")
+    local flag=label(frame,245,-10,nil,"TOPLEFT")
+    local rows={}
+    for i,group in ipairs(EZ.groups) do
+        rows[i]={}
+        for j=1,#group.ids do
+            local icon=frame:CreateTexture(nil,"ARTWORK")
+            icon:SetSize(26,26)
+            local x=i==1 and 5 or (i==2 and 104 or 5)
+            icon:SetPoint("TOPLEFT",frame,"TOPLEFT",x+(j-1)*30,i==3 and -118 or -55)
+            icon:SetTexCoord(.07,.93,.07,.93)
+            rows[i][j]=icon
         end
-        rows[i] = row
     end
-    local swing = EZ.createSwingHUD(frame)
-    local burst = burstPanel(frame)
-    local function draw(view, status)
-        burst(status)
-        local valid = view.max and view.max > 0 and view.rage
-        bar:SetMinMaxValues(0, valid and view.max or 1)
-        bar:SetValue(valid and view.rage or 0)
-        rage:SetText(valid and (view.rage .. " / " .. view.max) or "? / ?")
-        stance:SetText(view.stance)
-        for i, icons in ipairs(view.rows) do
-            local row = rows[i]
-            row.title:SetShown(#icons > 0)
-            for j, icon in ipairs(row) do
-                if icons[j] then icon:SetTexture(icons[j]) end
-                icon:SetShown(icons[j] ~= nil)
+    background(frame)
+    local timers=label(frame,228,-68,nil,"TOPLEFT")
+    local function draw(v,b,state)
+        local db=EzWarriorDB
+        local valid=v.max and v.max>0 and v.rage
+        bar:SetMinMaxValues(0,v.max or 1)
+        bar:SetValue(valid and v.rage or 0)
+        bar:SetStatusBarColor(.73,.09,.13,valid and 1 or 0)
+        rage:SetText((v.rage or "?").." / "..(v.max or "?"))
+        stance:SetText(v.stance)
+        mode:SetText(db.mode)
+        title:SetText(b.full and "FULL CDs" or ("CDs "..b.ready.."/"..b.total))
+        if b.full then title:SetTextColor(.28,1,.62) else title:SetTextColor(1,.8,.42) end
+        local nextCD,items={},{}
+        for _,c in ipairs(b.cells) do
+            if c.name=="Pot" or c.name=="T1" or c.name=="T2" then
+                items[#items+1]=c.name.." "..c.text
+            elseif c.text~="UP" and c.name~="BR" and c.name~="BT" and c.name~="WW" then
+                nextCD[#nextCD+1]=c.name.." "..c.text
+            end
+        end
+        status:SetText(state.preview and "Gore Drinker 4s" or b.active and ("Eureka "..b.active.."s") or table.concat(nextCD," "))
+        timers:SetText(table.concat(items,"\n"))
+        flag:SetText(state.preview and "PREVIEW" or (state.unlocked and "MOVE" or (state.recording and "REC" or "")))
+        frame:SetHeight(db.utility and 148 or 118)
+        for i,row in ipairs(rows) do
+            for j,icon in ipairs(row) do
+                local tex=v.slots[i][j]
+                if tex then
+                    icon:SetTexture(tex)
+                    local usable=v.usable[EZ.groups[i].ids[j]]
+                    icon:SetDesaturated(usable==false)
+                    icon:SetAlpha(usable==nil and .72 or 1)
+                end
+                icon:SetShown(tex~=nil and (i~=3 or db.utility==true))
             end
         end
     end
-    return draw, swing, frame
+    return draw,EZ.createSwingHUD(frame),frame
 end
-
 
 function EZ.createSwingHUD(parent)
     local bars = {}
     for i, hand in ipairs({"MH","OH"}) do
         local bar = CreateFrame("StatusBar", nil, parent)
-        bar:SetSize(216, 16)
-        bar:SetPoint("TOP", parent, "BOTTOM", 0, -4-(i-1)*18)
+        bar:SetSize(300, 14)
+        bar:SetPoint("TOP", parent, "TOP", 0, -84-(i-1)*16)
         bar:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")
         bar:SetMinMaxValues(0,1)
         local bg = bar:CreateTexture(nil, "BACKGROUND")
         bg:SetAllPoints()
         bg:SetColorTexture(0.04,0.04,0.05,0.85)
-        local name, status, timer = label(bar,5,0), label(bar,42,0), label(bar,175,0)
+        local name, status, timer = label(bar,5,0), label(bar,42,0), label(bar,252,0)
         name:SetText(hand)
         status:SetTextColor(1,1,1)
         timer:SetTextColor(1,1,1)

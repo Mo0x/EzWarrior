@@ -1,3 +1,11 @@
+# 0.4.0 field test
+
+1. Install the new folder while the game is closed. Run `/ezw help` and check 0.4.0. Use `/ezw preview on`, `/ezw unlock`, `/ezw scale 1.2` and `/ezw utility on`. Drag to the edges, then above the action bars. Check clipping, main-hand and off-hand bars, grey demo icon, proc text and timers. Use `/ezw lock` then `/ezw preview off`. Verify clicks pass through. Try `/ezw resetpos` if needed.
+2. Switch with `/ezw cleave` or `/ezw mono`. Test `/ezw ooc off` and `/ezw ooc on`. Reload and later restart to check saved settings separately.
+3. At zero use `/ezw diag zero`. Manually change stance and verify the default UI before taking each stance sample below. Compare `/ezw spell 1310222` with the actual talent and spellbook outside preview. Note any disagreement. Save a sample with nonzero rage when possible.
+4. Type `/ezw record on` before a normal pull. Fight two ordinary mobs with a combat break between. Use your normal attacks. No dummy, potion or special raid setup required. Check `/ezw record status` between pulls. Try one GCD sample as described below. Stop with `/ezw record off`, then `/reload`.
+5. Check the saved file for two segments. Report missing values, UI errors, flicker, timing issues or resets along with the character's actual build. A target result has no confirmed attacker. Do not equate it with your swing. Review older labels before sharing.
+
 # First login test card
 
 Use a safe target and normal manual play. No raid or expensive consumables needed. The addon gives no rotation advice. Avoid spending major cooldowns before a pull just for testing.
@@ -7,7 +15,7 @@ Use a safe target and normal manual play. No raid or expensive consumables neede
 1. **Load.** Verify the folder in README. If absent or out of date, run `/dump GetBuildInfo()` and record the fourth value. If needed enable errors with `/console scriptErrors 1` then `/reload`. Save the first error including file and line. Restore your original error setting afterwards. If no slash command on a Warrior, check the addon list and restart.
 2. **Baseline.** Use `/ezw diag baseline`. Compare current/cap with the default UI at zero and after gaining rage. Record level, talents, locale and any unusual max. Check below-center placement, icon overlap, text and UI scale. Verify only learned abilities show. Unknown values print as ?.
 3. **Stances.** In Battle, Defensive and Berserker use `/ezw diag battle`, `/ezw diag defensive`, `/ezw diag berserker`. Verify the label and check that ready Whirlwind remains visible in Battle. If it vanishes run `/ezw spell 1680` in both stances. Compare low and high rage. No target should be needed.
-4. **Use and recovery.** In Berserker manually use Whirlwind or Bloodthirst. Capture `/ezw diag spent` while cooling, switch stance and capture `/ezw diag swapped`. The used icon should disappear, neighbors compact and the icon remain absent until expiry. Other ready icons should survive the GCD. Expect recovery within about 0.5 s of timer expiry. Repeat with Bloodrage and one learned utility. Check shared lockouts and zoning/reload while cooling.
+4. **Use and recovery.** In Berserker manually use Whirlwind or Bloodthirst. Capture `/ezw diag spent` while cooling, switch stance and capture `/ezw diag swapped`. The used icon should disappear, neighbors stay put and the icon remain absent until expiry. Other ready icons should survive the GCD. Expect recovery within about 0.5 s of timer expiry. Repeat with Bloodrage and one learned utility. Check shared lockouts and zoning/reload while cooling.
 5. **GCD.** Put `/ezw diag gcd` on a separate macro button and press immediately after an ordinary GCD. Compare 61304 start/duration with untouched spells. Note flicker, missing icons, stale rage, unsupported event messages or errors in combat.
 6. **Gnome.** Capture `/ezw diag before`, manually activate Eureka!, press `/ezw diag during` within 8 s, then `/ezw diag after` once the buff fades. Compare Bloodthirst, Whirlwind, Heroic Strike, Cleave, Execute and Sunder. Confirm racial icon disappearance, actual recovery, independent Escape Artist timer and cap. Costs are API readings only. Missing or unchanged costs need investigation.
 
@@ -41,5 +49,5 @@ Trace entries are observed events, not hardware presses or hit classifications. 
 ## Burst checks for 0.3.0
 
 1. Set on-use slots per README. Save `/ezw diag burst`. Check the fraction against the spellbook, bags and equipped items. Compare an empty bag, a disabled slot and a passive trinket excluded from tracking.
-2. During normal play sample `/ezw diag active` during Eureka. Compare the aura clock, rage room, BT and WW to the client. Check again across a stance swap and GCD. Check BR does not change the major count.
+2. During normal play sample `/ezw diag active` during Eureka. Compare the aura clock, current/max rage, BT and WW to the client. Check again across a stance swap and GCD. Check BR does not change the major count.
 3. When using a potion or trinket normally, save `/ezw diag locks`. Check both trinket timers, potion count, effective cooldowns, same-fight reuse and whether Eureka stays independent. Check the last potion reads OUT. Verify no false FULL CDs with unreadable combat data. Check for overlap at raid UI scale.
