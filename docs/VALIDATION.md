@@ -12,6 +12,8 @@ The [pinned talent tree](https://github.com/wowsims/forever/blob/0413794df13ccef
 
 ## Warcraft Logs · 2026-12-16
 
+**Patch boundary.** B4, B8, B9 and G19 predate the December 15 Spearing Strike change. Exclude them from post-buff usage estimates. Verify G5 against regional deployment before pooling it with later fights. These logs cannot establish the value of the new generator or why a player skipped it. See [cycle experiment](CYCLE.md).
+
 The selected ranking pages were Hyjal Summit, Damage, Warriors, all regions. Take the first 20 rows marked Fury, preserving DPS order and skipping Arms. These are encounter entries, potentially overlapping players. The first 100 Warrior rows provide a sensitivity check. Rankings are dynamic.
 
 | Encounter | First 20 Fury: 17/34/0 | 18/33/0 | Other | All Fury in first 100 Warrior rows: 17/34/0, 18/33/0, other |

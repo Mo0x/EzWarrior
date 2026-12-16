@@ -4,18 +4,18 @@
 
 ## Two baselines
 
-The inspected MythicSim result was a saved level 60 Gnome Best Gear run with 17/34/0, 5,000 iterations and a 120 ± 15 second fight. Its 31-line rotation was **custom**. Reproduce from its expanded Rotation card using the rule numbers below. Do not treat it as the site's default or a test of Spearing Strike. [MythicSim settings documentation](https://mythicsim.com/changelog). [Wowhead Forever Fury guide](https://www.wowhead.com/forever/guide/classes/warrior/fury/rotation-cooldowns-pve-dps), Babyhoof, Nov 29. Both assume maintenance and cooldown responsibilities beyond this experiment.
+Use [MythicSim Quick Sim](https://mythicsim.com/wow-forever/sim) → Build a character → Warrior → Fury → Gnome → Advanced settings → Automatic (Arms or Fury) (standard) → Customise rotation. The December 16 builder showed 18/31/2 and [engine f4611f4](https://github.com/sage3648/mythicsim-forever-engine/commit/f4611f4d3a2198d8dd4c9f44add96e3a7750176e). These are displayed rules before character-specific filtering. The earlier saved custom draft is excluded. Select 18/33/0 explicitly for controlled trials. [Wowhead Forever Fury guide](https://www.wowhead.com/forever/guide/classes/warrior/fury/rotation-cooldowns-pve-dps), Babyhoof, Nov 29. Both assume maintenance and cooldown responsibilities beyond this experiment.
 
-| Decision | Saved MythicSim | Wowhead | Starting hypothesis |
+| Decision | Stock editor | Wowhead | Starting hypothesis |
 |---|---|---|---|
-| Mono core | 9–11 Execute, BT, WW | Execute, WW, BT | WW wins ties, compare BT first |
-| Cleave core | 20–24 WW, Execute, missing Rend, BT, WW again | WW, priority Execute, BT | Wowhead order, keep Rend separate |
-| HS | 12 at ≥40. Rule 2 reviews an active queue below 35 when either core timer is ≤1.5 s | >65 | Start >65, compare ≥40 with the same reserve |
-| Cleave | 28 at ≥40 or execute health | >60 | Start >60, compare ≥40. Protect a priority Execute |
-| Overpower | 25–27 multi-target entry at ≤30 with proc | Mono <40, AoE <30 | Later test with proc expiry, retained rage and return time |
-| Hamstring | 30 multi-target >70 with both timers >1.5 s | Mono >85 | Defer until swing income and proc opportunities are measured |
+| Mono core | 15–18 Execute, missing Rend, BT, WW | Execute, WW, BT | WW wins ties, compare BT first |
+| Cleave core | WW, Execute, missing Rend, BT, WW again | WW, priority Execute, BT | Wowhead order, keep Rend separate |
+| HS | ≥40. Rule 2 reviews an active queue below 35 when either core timer is ≤1.5 s | >65 | Start >65, compare ≥40 with the same reserve |
+| Cleave | ≥40 or execute health | >60 | Start >60, compare ≥40. Protect a priority Execute |
+| Overpower | Mono entry with proc at ≤45, multi at ≤30 | Mono <40, AoE <30 | Later test with proc expiry, retained rage and return time |
+| Hamstring | Multi-target >70 with both timers >1.5 s | Mono >85 | Defer until swing income and proc opportunities are measured |
 
-No spear rule appears in either inspected list. The [pinned 18/33 WoWSims APL](APL.md) supplies the dedicated swap and in-Battle variants. The [observed casts](VALIDATION.md) support testing the latter. They cannot explain why a player skipped the ability.
+Stock Mono row 19 allows Battle entry with Overpower or a ready Spearing Strike at ≤15 rage, subject to a 45 rage outer cap. Overpower precedes Spearing Strike in Battle. Rend is checked earlier, so the next decision may use it after entry. No explicit spear line was observed for Cleave. Wowhead does not list spear. The [pinned 18/33 WoWSims APL](APL.md) supplies the dedicated swap and in-Battle variants. The [observed casts](VALIDATION.md) support testing the latter. They cannot explain why a player skipped the ability.
 
 ## Scope and input contract
 
@@ -25,7 +25,11 @@ Options btFirst and earlyQueue independently vary the two disputed choices. They
 
 Spear options are off, battle (already there), and dance (also allow dedicated entry). Only consider an idle core GCD outside Execute without a pending queue. Require learned, ready and legalInBattle, confirmed canSwap for entry, valid retention cap, no entry loss, affordability before generation, and enough time for both lock and returnIn plus buffer. Times are seconds from the decision, including swap delays. Protect the first returning core cost after capping retained rage. The plan is conditional on rechecking after entry. No second cast or return is automated.
 
-With 25 retained, 15 upfront and 25 required next, zero guaranteed gain fails. A hypothetical 15 gained before returning passes. A miss, delayed gain or lower retention can change that verdict. Even with that gain, 25 retained cannot fund a 30-cost BT without other income. Synthetic zero-cost cases isolate timing. No gain, cost or retention assumption here is a live measurement.
+## Post-hotfix Battle window
+
+[Blizzard hotfixes](https://worldofwarcraft.blizzard.com/en-us/news/24315281/wow-forever-hotfixes-december-15-2026) supersede the previous cost assumption. Use zero upfront and +15 generation in the successful scenario. The old 15 upfront test is a negative control for generic cost handling only.
+
+[Weave.lua](../experiments/Weave.lua) separately compares one or two GCDs in Mono. Assume a free GCD, legal spear, no unresolved Overpower or higher priorities and immediate entry. Only credit generation in the landed scenario. Verify actual miss behavior, timing and stance loss in game. Shortfall is a diagnostic, not permission to delay a core attack. Recheck after each action. Only consider [Rend](https://www.wowhead.com/forever/spell=11574) if missing, legal, useful for the target lifetime and the second GCD fits. The reserve is caller supplied. This is a conservative budget experiment, not a simulator or live rotation.
 
 ## Evaluation
 
